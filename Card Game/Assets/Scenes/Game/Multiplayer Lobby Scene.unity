@@ -194,17 +194,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 28836608}
   m_CullTransparentMesh: 1
---- !u!114 &270313542 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5074354483573183677, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-  m_PrefabInstance: {fileID: 8404840106986128395}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 260211918c2c29c4aaf07a5d05dfe06e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &297311903
 GameObject:
   m_ObjectHideFlags: 0
@@ -1076,7 +1065,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 270313542}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: LobbyManager, Assembly-CSharp
         m_MethodName: StartGame
         m_Mode: 1
@@ -1335,7 +1324,7 @@ MonoBehaviour:
   m_OnEndEdit:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 270313542}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: NetworkLobbyManager, Assembly-CSharp
         m_MethodName: CheckCardsPerPlayer
         m_Mode: 1
@@ -2009,7 +1998,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 270313542}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: NetworkLobbyManager, Assembly-CSharp
         m_MethodName: OnReadyPressed
         m_Mode: 1
@@ -2399,7 +2388,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 270313542}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: LobbyManager, Assembly-CSharp
         m_MethodName: LeaveLobby
         m_Mode: 1
@@ -2535,7 +2524,7 @@ MonoBehaviour:
   onValueChanged:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 270313542}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: NetworkLobbyManager, Assembly-CSharp
         m_MethodName: CheckCanChance
         m_Mode: 1
@@ -3639,97 +3628,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b1f8ae20c9705d44c9f05d1d7878aa9f, type: 3}
---- !u!1001 &8404840106986128395
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 5074354483573183677, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: canChanceToggle
-      value: 
-      objectReference: {fileID: 1524290050}
-    - target: {fileID: 5074354483573183677, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: codeDisplayText
-      value: 
-      objectReference: {fileID: 376890072}
-    - target: {fileID: 5074354483573183677, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: playerCountText
-      value: 
-      objectReference: {fileID: 1071198152}
-    - target: {fileID: 5074354483573183677, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: readyButtonText
-      value: 
-      objectReference: {fileID: 1917235090}
-    - target: {fileID: 5074354483573183677, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: startGameButton
-      value: 
-      objectReference: {fileID: 882064436}
-    - target: {fileID: 5074354483573183677, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: profileContainer
-      value: 
-      objectReference: {fileID: 688092084}
-    - target: {fileID: 5074354483573183677, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: cardsPerPlayerField
-      value: 
-      objectReference: {fileID: 913026447}
-    - target: {fileID: 5695249057437740577, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5695249057437740577, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5695249057437740577, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5695249057437740577, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5695249057437740577, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5695249057437740577, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5695249057437740577, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5695249057437740577, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5695249057437740577, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5695249057437740577, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6902570724455442556, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
-      propertyPath: m_Name
-      value: Network Lobby Manager
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 4d5c95f48f5b32444bfe197a628260a8, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 519420032}
-  - {fileID: 8404840106986128395}
   - {fileID: 5695544619802422432}
   - {fileID: 1114045459}
   - {fileID: 1404512576}
