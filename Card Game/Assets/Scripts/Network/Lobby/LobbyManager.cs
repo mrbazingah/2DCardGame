@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using Unity.Collections;
@@ -30,6 +31,7 @@ public class LobbyManager : NetworkBehaviour
 {
     [Header("Room")]
     [SerializeField] TextMeshProUGUI codeDisplayText;
+    [SerializeField] TextMeshProUGUI copyButtonText;
     [SerializeField] TextMeshProUGUI playerCountText;
     [SerializeField] string gameSceneName;
     [SerializeField] int minPlayers = 2;
@@ -52,6 +54,8 @@ public class LobbyManager : NetworkBehaviour
     NetworkVariable<int> cardsPerPlayer = new NetworkVariable<int>();
     NetworkVariable<bool> canChance = new NetworkVariable<bool>();
 
+    string roomCode;
+
     readonly List<LobbyPlayerProfile> profiles = new List<LobbyPlayerProfile>();
 
     void Awake()
@@ -65,8 +69,27 @@ public class LobbyManager : NetworkBehaviour
         RelayManager relayManager = FindFirstObjectByType<RelayManager>();
         if (relayManager != null)
         {
-            codeDisplayText.text = "Room code: " + relayManager.JoinCode;
+            roomCode = relayManager.JoinCode;
+            codeDisplayText.text = "Room code: " + roomCode;
         }
+    }
+
+    public void OnCopyCodeClicked()
+    {
+        if (string.IsNullOrEmpty(roomCode)) { return; }
+
+        GUIUtility.systemCopyBuffer = roomCode;
+
+        // Restart the timer if the button is clicked again
+        StopAllCoroutines();
+        StartCoroutine(ShowCopiedText());
+    }
+
+    IEnumerator ShowCopiedText()
+    {
+        copyButtonText.text = "Copied!";
+        yield return new WaitForSeconds(1.5f);
+        copyButtonText.text = "Copy";
     }
 
     public override void OnNetworkSpawn()
