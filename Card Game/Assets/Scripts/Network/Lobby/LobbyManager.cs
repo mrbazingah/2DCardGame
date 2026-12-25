@@ -126,6 +126,13 @@ public class LobbyManager : NetworkBehaviour
         }
 
         players.Add(new LobbyPlayer { clientId = senderId, playerName = playerName, isReady = false });
+
+        // The player object follows the player into the game scene, so the name does too
+        NetworkObject playerObject = NetworkManager.ConnectedClients[senderId].PlayerObject;
+        if (playerObject != null && playerObject.TryGetComponent(out NetworkPlayer networkPlayer))
+        {
+            networkPlayer.SetPlayerName(playerName);
+        }
     }
 
     void OnClientDisconnected(ulong clientId)
