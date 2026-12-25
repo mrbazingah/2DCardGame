@@ -9,7 +9,18 @@ public class MenuUIManager : MonoBehaviour
 
     void Start()
     {
+        codeInputField.onValidateInput += ValidateCodeCharacter;
         OnExitClicked();
+    }
+
+    // Runs for every typed or pasted character. Replaces the field's own validation,
+    // so it also has to keep out anything that isn't a letter or number.
+    char ValidateCodeCharacter(string text, int charIndex, char addedChar)
+    {
+        char upper = char.ToUpperInvariant(addedChar);
+        bool isValid = (upper >= 'A' && upper <= 'Z') || (upper >= '0' && upper <= '9');
+
+        return isValid ? upper : '\0';
     }
 
     public void OnHostButtonClicked()
