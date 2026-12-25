@@ -13,13 +13,13 @@ EditorBuildSettings:
     guid: a1958ba786ab9544793da600f6cb50d1
   - enabled: 1
     path: Assets/Scenes/Game/Singleplayer Lobby Scene.unity
-    guid: 1691b4a6b94db2c4c82b4ab1654b0e4c
+    guid: 85849d4e95317304fa3cffe938e5380d
   - enabled: 1
     path: Assets/Scenes/Game/Singleplayer Scene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
   - enabled: 1
     path: Assets/Scenes/Game/Multiplayer Scene.unity
-    guid: f57875e68742a68459b6ec026e389418
+    guid: 00ea02a2bcff3594a9b6be2ce431c229
   - enabled: 1
     path: Assets/Scenes/Menu/Shop Scene.unity
     guid: c717c4e797f3c094a80dd6841afb7994

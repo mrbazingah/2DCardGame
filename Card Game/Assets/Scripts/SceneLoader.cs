@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -12,8 +13,16 @@ public class SceneLoader : MonoBehaviour
 
     public void LoadScene(string sceneName)
     {
-        SceneManager.LoadScene(sceneName);
         Time.timeScale = 1f;
+
+        // Leaving a multiplayer game has to close the connection too
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+        {
+            ConnectionManager.Instance.LeaveGame(sceneName);
+            return;
+        }
+
+        SceneManager.LoadScene(sceneName);
     }
 
     void Update()

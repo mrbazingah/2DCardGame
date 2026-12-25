@@ -93,7 +93,7 @@ public class ConnectionManager : MonoBehaviour
         catch (Exception e)
         {
             Debug.LogError("Failed to host game: " + e);
-            Abort();
+            Abort("Unable to start the room. Please try again.");
         }
     }
 
@@ -111,7 +111,7 @@ public class ConnectionManager : MonoBehaviour
             Debug.LogError("Failed to start host.");
             isHosting = false;
 
-            Abort();
+            Abort("Unable to start the room. Please try again.");
         }
     }
 
@@ -135,7 +135,7 @@ public class ConnectionManager : MonoBehaviour
         catch (Exception e)
         {
             Debug.LogError("Failed to join game: " + e);
-            Abort();
+            Abort("Room doesn't exist or is already filled. Unable to join.");
         }
     }
 
@@ -147,12 +147,14 @@ public class ConnectionManager : MonoBehaviour
         if (!NetworkManager.Singleton.StartClient())
         {
             Debug.LogError("Failed to start client.");
-            Abort();
+            Abort("Unable to join the room. Please try again.");
         }
     }
 
-    void Abort()
+    void Abort(string message)
     {
+        ShowErrorMessage(message);
+
         isConnecting = false;
         LeaveGame(mainMenuSceneName);
     }
@@ -194,6 +196,12 @@ public class ConnectionManager : MonoBehaviour
         {
             isLeaving = false;
         }
+    }
+
+    void ShowErrorMessage(string message)
+    {
+        errorMessageText.text = message;
+        errorMessageObject.SetActive(true);
     }
 
     public void CloseErrorMessage()
@@ -275,10 +283,16 @@ public class ConnectionManager : MonoBehaviour
 
         if (NetworkManager.Singleton.IsServer) { return; }
 
-        errorMessageObject.SetActive(true);
+        ShowErrorMessage(isConnecting ? "Unable to join the room. Please try again." : "The host left or the connection was lost.");
 
         isConnecting = false;
         LeaveGame(mainMenuSceneName);
+    }
+
+    // Relay doesn't count the host as a connection
+    public int GetMaxPlayers()
+    {
+        return maxConnections + 1;
     }
 
     void OnDestroy()

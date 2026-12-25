@@ -43,10 +43,8 @@ public class LobbyManager : NetworkBehaviour
     [SerializeField] Button startButton;
     [SerializeField] TextMeshProUGUI readyButtonText;
     [Header("Player List")]
-    [SerializeField] Transform playerListContainer;
-    [SerializeField] TextMeshProUGUI playerEntryPrefab;
-    [SerializeField] Color readyColor = Color.green;
-    [SerializeField] Color notReadyColor = Color.white;
+    [SerializeField] Transform profileContainer;
+    [SerializeField] LobbyPlayerProfile profilePrefab;
 
     const int maxNameLength = 20;
 
@@ -54,7 +52,7 @@ public class LobbyManager : NetworkBehaviour
     NetworkVariable<int> cardsPerPlayer = new NetworkVariable<int>();
     NetworkVariable<bool> canChance = new NetworkVariable<bool>();
 
-    readonly List<TextMeshProUGUI> playerEntries = new List<TextMeshProUGUI>();
+    readonly List<LobbyPlayerProfile> profiles = new List<LobbyPlayerProfile>();
 
     void Awake()
     {
@@ -67,7 +65,7 @@ public class LobbyManager : NetworkBehaviour
         RelayManager relayManager = FindFirstObjectByType<RelayManager>();
         if (relayManager != null)
         {
-            codeDisplayText.text = relayManager.JoinCode;
+            codeDisplayText.text = "Room code: " + relayManager.JoinCode;
         }
     }
 
@@ -163,29 +161,29 @@ public class LobbyManager : NetworkBehaviour
 
     void RefreshPlayerList()
     {
-        foreach (TextMeshProUGUI entry in playerEntries)
+        foreach (LobbyPlayerProfile profile in profiles)
         {
-            Destroy(entry.gameObject);
+            Destroy(profile.gameObject);
         }
-        playerEntries.Clear();
+        profiles.Clear();
 
-        int readyCount = 0;
         bool localIsReady = false;
 
         for (int i = 0; i < players.Count; i++)
         {
             LobbyPlayer player = players[i];
 
-            TextMeshProUGUI entry = Instantiate(playerEntryPrefab, playerListContainer);
-            entry.text = player.playerName.ToString();
-            entry.color = player.isReady ? readyColor : notReadyColor;
-            playerEntries.Add(entry);
+            string displayName = player.playerName.ToString();
+            if (player.clientId == NetworkManager.ServerClientId) { displayName += " (Host)"; }
 
-            if (player.isReady) { readyCount++; }
+            LobbyPlayerProfile profile = Instantiate(profilePrefab, profileContainer);
+            profile.Setup(displayName, player.isReady);
+            profiles.Add(profile);
+
             if (player.clientId == NetworkManager.LocalClientId) { localIsReady = player.isReady; }
         }
 
-        playerCountText.text = readyCount + "/" + players.Count + " ready";
+        playerCountText.text = players.Count + "/" + ConnectionManager.Instance.GetMaxPlayers();
         readyButtonText.text = localIsReady ? "Unready" : "Ready";
         startButton.interactable = CanStartGame();
     }
