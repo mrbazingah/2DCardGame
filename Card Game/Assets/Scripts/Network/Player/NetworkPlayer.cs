@@ -22,6 +22,11 @@ public class NetworkPlayer : NetworkBehaviour
     // The under side cards are unknown to everyone, even their owner, so only the count is sent
     NetworkVariable<int> underSideCount = new NetworkVariable<int>();
 
+    // Only for the owner. The opponent could otherwise see that this player has nothing to play.
+    NetworkVariable<bool> canEndTurn = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Owner);
+    NetworkVariable<bool> canChance = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Owner);
+    NetworkVariable<bool> canSwap = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Owner);
+
     void Awake()
     {
         handCards = new NetworkList<int>(null, NetworkVariableReadPermission.Owner);
@@ -33,6 +38,9 @@ public class NetworkPlayer : NetworkBehaviour
         playerName.OnValueChanged += OnNameChanged;
         handCount.OnValueChanged += OnCountChanged;
         underSideCount.OnValueChanged += OnCountChanged;
+        canEndTurn.OnValueChanged += OnOptionChanged;
+        canChance.OnValueChanged += OnOptionChanged;
+        canSwap.OnValueChanged += OnOptionChanged;
         handCards.OnListChanged += OnCardsChanged;
         overSideCards.OnListChanged += OnCardsChanged;
 
@@ -44,6 +52,9 @@ public class NetworkPlayer : NetworkBehaviour
         playerName.OnValueChanged -= OnNameChanged;
         handCount.OnValueChanged -= OnCountChanged;
         underSideCount.OnValueChanged -= OnCountChanged;
+        canEndTurn.OnValueChanged -= OnOptionChanged;
+        canChance.OnValueChanged -= OnOptionChanged;
+        canSwap.OnValueChanged -= OnOptionChanged;
         handCards.OnListChanged -= OnCardsChanged;
         overSideCards.OnListChanged -= OnCardsChanged;
     }
@@ -65,8 +76,17 @@ public class NetworkPlayer : NetworkBehaviour
         underSideCount.Value = newUnderSideCount;
     }
 
+    public void SetOptions(bool newCanEndTurn, bool newCanChance, bool newCanSwap)
+    {
+        if (!IsServer) { return; }
+
+        canEndTurn.Value = newCanEndTurn;
+        canChance.Value = newCanChance;
+        canSwap.Value = newCanSwap;
+    }
+
     // Only sends the cards that were added or removed, instead of the whole list every time
-    void SyncList(NetworkList<int> list, List<int> cards)
+    public static void SyncList(NetworkList<int> list, List<int> cards)
     {
         for (int i = list.Count - 1; i >= 0; i--)
         {
@@ -87,6 +107,11 @@ public class NetworkPlayer : NetworkBehaviour
     }
 
     void OnCountChanged(int previous, int current)
+    {
+        OnPlayerChanged?.Invoke();
+    }
+
+    void OnOptionChanged(bool previous, bool current)
     {
         OnPlayerChanged?.Invoke();
     }
@@ -122,6 +147,22 @@ public class NetworkPlayer : NetworkBehaviour
     public int GetUnderSideCount()
     {
         return underSideCount.Value;
+    }
+
+    // Only right for the owner and the host
+    public bool GetCanEndTurn()
+    {
+        return canEndTurn.Value;
+    }
+
+    public bool GetCanChance()
+    {
+        return canChance.Value;
+    }
+
+    public bool GetCanSwap()
+    {
+        return canSwap.Value;
     }
     #endregion
 }

@@ -151,7 +151,8 @@ public class ConnectionManager : MonoBehaviour
         }
     }
 
-    void Abort(string message)
+    // Shows why, and goes back to the main menu
+    public void Abort(string message)
     {
         ShowErrorMessage(message);
 
@@ -164,6 +165,9 @@ public class ConnectionManager : MonoBehaviour
         if (isLeaving) { return; }
 
         isLeaving = true;
+
+        // The game may have been paused, which would freeze the menu too
+        Time.timeScale = 1f;
 
         try
         {
@@ -254,13 +258,13 @@ public class ConnectionManager : MonoBehaviour
             foreach (string dot in dots)
             {
                 string message;
-                if (isHosting)
+                if (!isConnecting)
                 {
-                    message = "Starting host";
+                    message = "Loading";
                 }
                 else
                 {
-                    message = isConnecting ? "Connecting" : "Loading";
+                    message = isHosting ? "Starting host" : "Connecting";
                 }
 
                 loadingScreenText.text = message + dot;
@@ -283,10 +287,7 @@ public class ConnectionManager : MonoBehaviour
 
         if (NetworkManager.Singleton.IsServer) { return; }
 
-        ShowErrorMessage(isConnecting ? "Unable to join the room. Please try again." : "The host left or the connection was lost.");
-
-        isConnecting = false;
-        LeaveGame(mainMenuSceneName);
+        Abort(isConnecting ? "Unable to join the room. Please try again." : "The host left or the connection was lost.");
     }
 
     // Relay doesn't count the host as a connection

@@ -40,7 +40,6 @@ public class LobbyManager : NetworkBehaviour
     [SerializeField] Toggle canChanceToggle;
     [SerializeField] int defaultCardsPerPlayer = 3;
     [SerializeField] int maxCardsPerPlayer = 20;
-    [SerializeField] bool defaultCanChance = true;
     [Header("Buttons")]
     [SerializeField] Button startButton;
     [SerializeField] TextMeshProUGUI readyButtonText;
@@ -100,8 +99,8 @@ public class LobbyManager : NetworkBehaviour
 
         if (IsServer)
         {
-            cardsPerPlayer.Value = defaultCardsPerPlayer;
-            canChance.Value = defaultCanChance;
+            cardsPerPlayer.Value = MatchSettings.CardsPerPlayer;
+            canChance.Value = MatchSettings.CanChance;
 
             NetworkManager.OnClientDisconnectCallback += OnClientDisconnected;
         }

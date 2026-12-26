@@ -41,38 +41,47 @@ Singleplayer against an AI is finished. **We are now adding 2 player multiplayer
 | `Lobby/LobbyPlayerProfile` | One row in the lobby's player list. Not networked. |
 | `Lobby/MatchSettings` | The lobby settings, kept for the game scene. Only valid on the host. |
 | `Player/NetworkPlayer` | What clients may know about one player. The host updates it with `SetCards`. NGO spawns one per client in the lobby, and it follows them into the game scene. |
+| `Game/NetworkGameManager` | Connects the rules to the network. Clients send requests, the host asks the rules and sends the new state with `SendState`. Also input, buttons, sounds and the win menu. |
+| `Game/PlayerDisplay` | Draws one player's cards. Only gets what may be shown. Not networked. |
+| `Game/TableDisplay` | Draws the pile and the deck. Not networked. |
+| `Game/CardDisplay` | One card on screen: sprite, sliding, hover, darkening. Not networked. |
+
+The rules are in `Scripts/Rules/SkitGubbeGame.cs`, plain C# in its own assembly. The tests are in `Rules/Tests/` and run in the Test Runner under EditMode.
+
+Movement, hover, darkening and sounds are only local. Never send positions over the network.
 
 ### Flow
 
-Start Scene → host or join with a code → Multiplayer Lobby Scene → everyone presses ready, the host too → the host presses start → Multiplayer Scene.
+Start Scene → host or join with a code → Multiplayer Lobby Scene → everyone presses ready, the host too → the host presses start → Multiplayer Scene → rematch, or back to the lobby with the same room and settings.
 
 ## Status
 
-Done, and the lobby is tested in Unity:
-- [x] Connecting through Relay
-- [x] Lobby with profiles, ready, settings, start and leave
-- [x] `NetworkPlayer` (written, but nothing calls `SetCards` yet)
+A whole match works, from the menu through Relay and the lobby to a rematch. Tested with two windows on one computer.
 
-Next, in this order:
-- [ ] **Game rules in plain C#**: no MonoBehaviour and no networking, with tests
-- [ ] A network game manager: the host deals and calls `SetCards`, and each client shows its own hand
-- [ ] Show the shared state: pile, turn, deck count, the opponent's cards
-- [ ] Playing a card: request, host checks it, everyone sees the result
-- [ ] Pick up, discard, chance card, end turn, winning
-- [ ] The swap phase before the game starts, rematch, a player disconnecting mid game
+- [x] Connecting through Relay, and the lobby with profiles, ready, settings, start and leave
+- [x] Game rules in plain C#, with tests
+- [x] Dealing, playing, pick up, discard, chance card, end turn, side cards and winning
+- [x] The swap phase, rematch, back to the lobby after a match, and a player leaving mid game
+- [x] Sliding cards, hover, darkened unplayable cards, sounds and names
 
-`Multiplayer Scene` is still a copy of the singleplayer scene, so for now each player gets a local game against the AI.
+Not tested yet: two separate computers, a crash or lost internet, and a build.
+
+Ideas, none of them started:
+- [ ] Score and statistics for multiplayer
+- [ ] A text that shows whose turn it is
+- [ ] A cancel button while joining, and a message sooner than after 30 seconds when the opponent loses connection
+- [ ] A turn timer
 
 ## Game rules
 
-`PlayerHand.cs` is the source of truth. `SimGame.cs` in the machine learning folder is a useful template for plain C# rules, but it is simplified: it has no suits, doesn't let you choose your card, and allows winning on a 2, 10 or ace.
+`SkitGubbeGame.cs` is the source of truth for multiplayer, and `PlayerHand.cs` for singleplayer. `SimGame.cs` in the machine learning folder is simplified: it has no suits, doesn't let you choose your card, and allows winning on a 2, 10 or ace.
 
 - **Setup:** each player gets 3 face down under side cards, 3 face up over side cards and a hand (3 cards by default, set in the lobby). Before the start, hand cards can be swapped with over side cards. The player with the lowest hand card that isn't a 2 or 10 begins.
 - **Playing:** a card must be equal to or higher than the top of the pile. 2 and 10 can always be played.
 - **2:** play again.
 - **10, or four of the same value in a row:** the pile is discarded, and you play again.
 - **Several of the same value:** if your hand has more of the value you just played, you can play those too or end your turn.
-- **Drawing:** after playing, refill your hand from the deck up to the hand size.
+- **Drawing:** after playing, refill your hand from the deck up to the hand size, also after a 2, a 10 or four of a kind. You never play from the side cards while the deck has cards.
 - **Nothing playable:** the card you pick goes on the pile, you take the whole pile, and your turn ends.
 - **Chance card (lobby setting):** with nothing playable in hand, you can play a random card from the deck instead. If it can't be played, you take the pile.
 - **Hand empty:** play from the over side cards, then the under side cards, which are played blind.
@@ -81,5 +90,4 @@ Next, in this order:
 ## Known issues
 
 - The web build can't do multiplayer yet. Relay needs WebSockets (`wss`) instead of `dtls`, and copying the room code needs a small JavaScript plugin.
-- `Opponent Display` in `Multiplayer Scene` has a missing script and a NetworkObject left over from an earlier attempt.
 - In `GameManager.NextTurn`, `value != 10 || value != 2` is always true. It should be `&&`.
