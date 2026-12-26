@@ -4,16 +4,17 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 
 public class GameManager : MonoBehaviour
 {
     #region Variables
     [SerializeField] int playerCount = 1;
     [SerializeField] int turn = 1;
-    [SerializeField] TextMeshProUGUI winText, scoreText, addedScoreText;
+    [SerializeField] TextMeshProUGUI winText;
+    [FormerlySerializedAs("scoreText")]
+    [SerializeField] TextMeshProUGUI winStreakText;
     [SerializeField] GameObject pauseMenu, winMenu;
-    [Space]
-    [SerializeField] int score, maxScore, minScore;
 
     bool gameHasStarted;
     bool winner;
@@ -36,7 +37,6 @@ public class GameManager : MonoBehaviour
     {
         winMenu.gameObject.SetActive(false);
         pauseMenu.gameObject.SetActive(false);
-        score = PlayerPrefs.GetInt("Score");
     }
 
     void Update()
@@ -162,21 +162,11 @@ public class GameManager : MonoBehaviour
         {
             if (canWin && playerHand.GetCurrentCards().Count == 0)
             {
-                winMenu.gameObject.SetActive(true);
-
-                int amount = Random.Range(minScore, maxScore + 1);
-                AddScore(amount);
-
-                winner = true;
+                ShowResult(true);
             }
             else if (canWin && aiHand.GetCurrentCards().Count == 0)
             {
-                winMenu.gameObject.SetActive(true);
-
-                int amount = Random.Range(minScore, maxScore + 1);
-                SubtractScore(amount);
-
-                winner = true;
+                ShowResult(false);
             }
 
             if (winner)
@@ -186,57 +176,19 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    void ShowResult(bool playerWon)
+    {
+        winner = true;
+        winMenu.gameObject.SetActive(true);
+
+        Statistics.SaveResult(Statistics.Singleplayer, playerWon);
+        winStreakText.text = "Win Streak: " + Statistics.GetWinStreak(Statistics.Singleplayer);
+    }
+
     public void RestartGame()
     {
         int sceneIndex = SceneManager.GetActiveScene().buildIndex;
         SceneManager.LoadScene(sceneIndex);
-    }
-    #endregion
-
-    #region Score
-    void AddScore(int amount)
-    {
-        score += amount;
-        scoreText.text = "Score: " + score.ToString();
-        addedScoreText.text = "+" + amount.ToString();
-
-        addedScoreText.color = Color.green;
-
-        if (score > PlayerPrefs.GetInt("Highscore"))
-        {
-            PlayerPrefs.SetInt("Highscore", score);
-        }
-
-        int gamesWon = PlayerPrefs.GetInt("GamesWon") + 1;
-        PlayerPrefs.SetInt("GamesWon", gamesWon);
-
-        PlayerPrefs.SetInt("Score", score);
-    }
-
-    void SubtractScore(int amount)
-    {
-        if (score <= 0)
-        {
-            score = 0; 
-            amount = 0;
-        }
-
-        if (amount > score)
-        {
-            amount = score;
-        }
-
-        score -= amount;
-
-        scoreText.text = "Score: " + score.ToString();
-        addedScoreText.text = "-" + amount.ToString();
-
-        addedScoreText.color = Color.red;
-
-        int gamesLost = PlayerPrefs.GetInt("GamesLost") + 1;
-        PlayerPrefs.SetInt("GamesLost", gamesLost);
-
-        PlayerPrefs.SetInt("Score", score);
     }
     #endregion
 

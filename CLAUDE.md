@@ -52,6 +52,10 @@ Movement, hover, darkening and sounds are only local. Never send positions over 
 
 The joining player's own card moves to the pile before the host has answered (`predictedCard` in `NetworkGameManager`). It is only for looks: the host still decides, and answers with `ShowMoveRpc` or `RefuseCardRpc`. New cards, chance cards and under side cards can't be predicted, since only the host knows them.
 
+### Statistics
+
+`Settings/Statistics.cs` saves wins, losses and win streaks in `PlayerPrefs`, separately for singleplayer and multiplayer. Each player saves their own result when there is a winner, so a match that someone leaves doesn't count. Two windows on one computer share the same save, so both results are added to the same numbers.
+
 ### Web build
 
 - `RelayManager` uses WebSockets (`wss`) in web builds and `dtls` otherwise. Players on web and computer can play together.
@@ -77,7 +81,6 @@ The web build is tested in a browser as host, against the editor over both `wss`
 Not tested yet: two separate computers, a crash or lost internet, two browsers against each other, and a Windows build.
 
 Ideas, none of them started:
-- [ ] Score and statistics for multiplayer
 - [ ] A text that shows whose turn it is
 - [ ] A cancel button while joining, and a message sooner than after 30 seconds when the opponent loses connection
 - [ ] A turn timer

@@ -1,12 +1,16 @@
+using System;
 using TMPro;
 using UnityEngine;
 
 public class StatisticsManager : MonoBehaviour
 {
-    [SerializeField] TextMeshProUGUI highscoreText;
-    [SerializeField] TextMeshProUGUI currentScoreText;
-    [SerializeField] TextMeshProUGUI gamesWonText;
-    [SerializeField] TextMeshProUGUI gamesLostText;
+    [Serializable]
+    class CategoryTexts
+    {
+        public TextMeshProUGUI gamesWon, gamesLost, winStreak, bestWinStreak;
+    }
+
+    [SerializeField] CategoryTexts singleplayer, multiplayer;
 
     void Start()
     {
@@ -15,25 +19,22 @@ public class StatisticsManager : MonoBehaviour
 
     void LoadStats()
     {
-        int highscore = PlayerPrefs.GetInt("Highscore");
-        highscoreText.text = highscore.ToString();
+        LoadCategory(singleplayer, Statistics.Singleplayer);
+        LoadCategory(multiplayer, Statistics.Multiplayer);
+    }
 
-        int currentScore = PlayerPrefs.GetInt("Score");
-        currentScoreText.text = currentScore.ToString();
-
-        int gamesWon = PlayerPrefs.GetInt("GamesWon");
-        gamesWonText.text = gamesWon.ToString();
-
-        int gamesLost = PlayerPrefs.GetInt("GamesLost");
-        gamesLostText.text = gamesLost.ToString();
+    void LoadCategory(CategoryTexts texts, string category)
+    {
+        texts.gamesWon.text = Statistics.GetGamesWon(category).ToString();
+        texts.gamesLost.text = Statistics.GetGamesLost(category).ToString();
+        texts.winStreak.text = Statistics.GetWinStreak(category).ToString();
+        texts.bestWinStreak.text = Statistics.GetBestWinStreak(category).ToString();
     }
 
     public void DeleteStats()
     {
-        PlayerPrefs.DeleteKey("Highscore");
-        PlayerPrefs.DeleteKey("Score");
-        PlayerPrefs.DeleteKey("GamesWon");
-        PlayerPrefs.DeleteKey("GamesLost");
+        Statistics.Delete(Statistics.Singleplayer);
+        Statistics.Delete(Statistics.Multiplayer);
 
         LoadStats();
     }

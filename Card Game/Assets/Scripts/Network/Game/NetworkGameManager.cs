@@ -83,7 +83,7 @@ public class NetworkGameManager : NetworkBehaviour
         }
 
         currentClientId.OnValueChanged += OnClientIdChanged;
-        winnerClientId.OnValueChanged += OnClientIdChanged;
+        winnerClientId.OnValueChanged += OnWinnerChanged;
         deckCount.OnValueChanged += OnCountChanged;
         rematchCount.OnValueChanged += OnCountChanged;
         pileCards.OnListChanged += OnPileChanged;
@@ -106,7 +106,7 @@ public class NetworkGameManager : NetworkBehaviour
         }
 
         currentClientId.OnValueChanged -= OnClientIdChanged;
-        winnerClientId.OnValueChanged -= OnClientIdChanged;
+        winnerClientId.OnValueChanged -= OnWinnerChanged;
         deckCount.OnValueChanged -= OnCountChanged;
         rematchCount.OnValueChanged -= OnCountChanged;
         pileCards.OnListChanged -= OnPileChanged;
@@ -428,6 +428,13 @@ public class NetworkGameManager : NetworkBehaviour
     void OnClientIdChanged(ulong previous, ulong current)
     {
         OnStateChanged();
+    }
+
+    // Each player saves their own result. A match that someone leaves has no winner, so it does not count.
+    void OnWinnerChanged(ulong previous, ulong current)
+    {
+        OnStateChanged();
+        if (current != Nobody) { Statistics.SaveResult(Statistics.Multiplayer, current == NetworkManager.LocalClientId); }
     }
 
     void OnCountChanged(int previous, int current)
