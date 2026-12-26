@@ -50,6 +50,12 @@ The rules are in `Scripts/Rules/SkitGubbeGame.cs`, plain C# in its own assembly.
 
 Movement, hover, darkening and sounds are only local. Never send positions over the network.
 
+### Web build
+
+- `RelayManager` uses WebSockets (`wss`) in web builds and `dtls` otherwise. Players on web and computer can play together.
+- The Copy button uses `Plugins/WebGL/Clipboard.jslib`, because Unity's own clipboard doesn't reach the browser's.
+- Put `HideOnWeb` on anything that can't work in a browser, like the quit buttons.
+
 ### Flow
 
 Start Scene → host or join with a code → Multiplayer Lobby Scene → everyone presses ready, the host too → the host presses start → Multiplayer Scene → rematch, or back to the lobby with the same room and settings.
@@ -64,7 +70,9 @@ A whole match works, from the menu through Relay and the lobby to a rematch. Tes
 - [x] The swap phase, rematch, back to the lobby after a match, and a player leaving mid game
 - [x] Sliding cards, hover, darkened unplayable cards, sounds and names
 
-Not tested yet: two separate computers, a crash or lost internet, and a build.
+The web build is tested in a browser as host, against the editor over both `wss` and `dtls`.
+
+Not tested yet: two separate computers, a crash or lost internet, two browsers against each other, and a Windows build.
 
 Ideas, none of them started:
 - [ ] Score and statistics for multiplayer
@@ -89,5 +97,5 @@ Ideas, none of them started:
 
 ## Known issues
 
-- The web build can't do multiplayer yet. Relay needs WebSockets (`wss`) instead of `dtls`, and copying the room code needs a small JavaScript plugin.
+- In a web build, the match can freeze for both players if the host switches to another tab, since browsers slow down tabs that aren't visible.
 - In `GameManager.NextTurn`, `value != 10 || value != 2` is always true. It should be `&&`.

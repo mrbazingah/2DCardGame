@@ -1104,6 +1104,7 @@ GameObject:
   - component: {fileID: 1120300367}
   - component: {fileID: 1120300366}
   - component: {fileID: 1120300365}
+  - component: {fileID: 1120300368}
   m_Layer: 5
   m_Name: Quit Button
   m_TagString: Untagged
@@ -1225,6 +1226,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1120300363}
   m_CullTransparentMesh: 1
+--- !u!114 &1120300368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1120300363}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6447384b5e81873419f4571170fd1930, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HideOnWeb
 --- !u!1 &1193946782
 GameObject:
   m_ObjectHideFlags: 0
@@ -3215,6 +3228,7 @@ GameObject:
   - component: {fileID: 7166074588221429199}
   - component: {fileID: 2161947684701605562}
   - component: {fileID: 1388261566706590451}
+  - component: {fileID: 8571529226312619252}
   m_Layer: 5
   m_Name: Quit Button
   m_TagString: Untagged
@@ -5750,6 +5764,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -65}
   m_SizeDelta: {x: 185, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8571529226312619252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2289583643922692180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6447384b5e81873419f4571170fd1930, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HideOnWeb
 --- !u!224 &8829225742263649276
 RectTransform:
   m_ObjectHideFlags: 0

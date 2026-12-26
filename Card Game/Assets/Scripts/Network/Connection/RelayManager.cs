@@ -10,6 +10,15 @@ using UnityEngine;
 
 public class RelayManager : MonoBehaviour
 {
+    // Browsers can only use WebSockets. Relay lets players with different types play together.
+#if UNITY_WEBGL
+    const string ConnectionType = "wss";
+    const bool UseWebSockets = true;
+#else
+    const string ConnectionType = "dtls";
+    const bool UseWebSockets = false;
+#endif
+
     public string JoinCode { get; private set; }
 
     bool isInitialized;
@@ -31,7 +40,7 @@ public class RelayManager : MonoBehaviour
     public async Task<string> CreateRelayAsync(int maxConnections)
     {
         Allocation allocation = await RelayService.Instance.CreateAllocationAsync(maxConnections);
-        SetTransport(allocation);
+        SetTransport(AllocationUtils.ToRelayServerData(allocation, ConnectionType));
 
         string code = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
         JoinCode = code;
@@ -42,22 +51,15 @@ public class RelayManager : MonoBehaviour
     public async Task JoinRelayAsync(string code)
     {
         JoinAllocation joinAllocation = await RelayService.Instance.JoinAllocationAsync(code);
-        SetTransport(joinAllocation);
+        SetTransport(AllocationUtils.ToRelayServerData(joinAllocation, ConnectionType));
 
         JoinCode = code;
     }
 
-    void SetTransport(Allocation allocation)
+    void SetTransport(RelayServerData serverData)
     {
         UnityTransport transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
-        RelayServerData serverData = AllocationUtils.ToRelayServerData(allocation, "dtls");
-        transport.SetRelayServerData(serverData);
-    }
-
-    void SetTransport(JoinAllocation joinAllocation)
-    {
-        UnityTransport transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
-        RelayServerData serverData = AllocationUtils.ToRelayServerData(joinAllocation, "dtls");
+        transport.UseWebSockets = UseWebSockets;
         transport.SetRelayServerData(serverData);
     }
 }

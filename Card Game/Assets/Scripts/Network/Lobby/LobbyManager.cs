@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
@@ -55,6 +56,12 @@ public class LobbyManager : NetworkBehaviour
 
     string roomCode;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+    // In Plugins/WebGL/Clipboard.jslib. Unity's own clipboard does not reach the browser's.
+    [DllImport("__Internal")]
+    static extern void CopyToClipboard(string text);
+#endif
+
     readonly List<LobbyPlayerProfile> profiles = new List<LobbyPlayerProfile>();
 
     void Awake()
@@ -77,7 +84,11 @@ public class LobbyManager : NetworkBehaviour
     {
         if (string.IsNullOrEmpty(roomCode)) { return; }
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        CopyToClipboard(roomCode);
+#else
         GUIUtility.systemCopyBuffer = roomCode;
+#endif
 
         // Restart the timer if the button is clicked again
         StopAllCoroutines();
