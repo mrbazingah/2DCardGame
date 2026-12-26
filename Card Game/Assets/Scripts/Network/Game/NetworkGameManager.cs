@@ -46,12 +46,17 @@ public class NetworkGameManager : NetworkBehaviour
 
     List<NetworkPlayer> networkPlayers = new List<NetworkPlayer>();
     bool needsUpdate;
+    bool hasNewState;
     float showLastPileUntil;
 
     // The latest move, so its card can slide from the right place
     ulong lastClientId = Nobody;
     bool lastCardIsFromDeck;
     bool lastPileIsTaken;
+
+    // Shown on the pile before the host has answered, or Hidden if there is none
+    int predictedCard = CardDisplay.Hidden;
+    bool isWaitingForMove; // An end turn or chance card is on its way, so the next card can't be predicted
 
     int selectedCard = CardDisplay.Hidden; // The first of the two cards to swap
     bool wantsRematch;
@@ -138,12 +143,46 @@ public class NetworkGameManager : NetworkBehaviour
         }
 
         // Only saves pointless requests. The host checks whose turn it is anyway.
-        if (currentClientId.Value != NetworkManager.LocalClientId) { return; }
+        if (currentClientId.Value != NetworkManager.LocalClientId || predictedCard != CardDisplay.Hidden) { return; }
 
         int underSideIndex = localDisplay.GetUnderSideIndexAt(mousePosition);
 
-        if (card != CardDisplay.Hidden) { PlayCardServerRpc(card); }
+        if (card != CardDisplay.Hidden) { PlayCard(card); }
         else if (underSideIndex != -1) { PlayUnderSideCardServerRpc(underSideIndex, GetLocalPlayer().GetUnderSideCount()); }
+    }
+
+    void PlayCard(int card)
+    {
+        if (CanPredict(card)) { ShowPredictedCard(card); }
+        PlayCardServerRpc(card);
+    }
+
+    // The host gets its answer right away, so only the other player has to guess
+    bool CanPredict(int card)
+    {
+        if (IsServer || isWaitingForMove) { return false; }
+
+        NetworkPlayer player = GetLocalPlayer();
+        List<int> playableCards = GetPlayableCards(player);
+
+        // If nothing can be played, the card goes on the pile before the pile is picked up
+        return GetCardsToPlay(player).Contains(card) && (playableCards.Count == 0 || playableCards.Contains(card));
+    }
+
+    // Moves the card before the host has answered, so the player does not feel the delay.
+    // Only for looks. The host still decides, and answers with ShowMoveRpc or RefuseCardRpc.
+    void ShowPredictedCard(int card)
+    {
+        FinishShowingLastPile();
+
+        predictedCard = card;
+        lastClientId = NetworkManager.LocalClientId;
+        lastCardIsFromDeck = false;
+        lastPileIsTaken = false;
+
+        List<int> pile = ToList(pileCards);
+        pile.Add(card);
+        ShowPile(pile);
     }
 
     NetworkPlayer GetLocalPlayer()
@@ -195,11 +234,13 @@ public class NetworkGameManager : NetworkBehaviour
 
     public void OnEndTurnClicked()
     {
+        isWaitingForMove = true;
         EndTurnServerRpc();
     }
 
     public void OnDeckClicked()
     {
+        isWaitingForMove = GetLocalPlayer().GetCanChance();
         PlayChanceCardServerRpc();
     }
     #endregion
@@ -292,7 +333,10 @@ public class NetworkGameManager : NetworkBehaviour
 
         // Like in singleplayer, clicking a card picks up the pile if nothing can be played
         int player = GetPlayer(rpcParams);
-        FinishMove(game.PlayCard(player, card) || game.PickUpPile(player, card), rpcParams);
+        bool wasAllowed = game.PlayCard(player, card) || game.PickUpPile(player, card);
+        if (!wasAllowed) { RefuseCardRpc(card, RpcTarget.Single(rpcParams.Receive.SenderClientId, RpcTargetUse.Temp)); }
+
+        FinishMove(wasAllowed, rpcParams);
     }
 
     [Rpc(SendTo.Server)]
@@ -378,6 +422,7 @@ public class NetworkGameManager : NetworkBehaviour
     void OnStateChanged()
     {
         needsUpdate = true;
+        hasNewState = true;
     }
 
     void OnClientIdChanged(ulong previous, ulong current)
@@ -402,12 +447,12 @@ public class NetworkGameManager : NetworkBehaviour
     [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
     void ShowMoveRpc(ulong clientId, bool isFromDeck, bool isTaken, int[] lastPile)
     {
-        // The next move came early, so finish showing the previous one first
-        if (IsShowingLastPile())
-        {
-            showLastPileUntil = 0f;
-            ShowCards();
-        }
+        FinishShowingLastPile(); // The next move may come early
+
+        // The predicted card already lies on the pile. The state after this move arrives later than this message.
+        if (predictedCard != CardDisplay.Hidden) { needsUpdate = false; }
+        predictedCard = CardDisplay.Hidden;
+        isWaitingForMove = false;
 
         lastClientId = clientId;
         lastCardIsFromDeck = isFromDeck;
@@ -418,6 +463,27 @@ public class NetworkGameManager : NetworkBehaviour
         ShowPile(lastPile.ToList()).ForEach(card => card.Discard());
         showLastPileUntil = Time.unscaledTime + lastPileShowTime;
         needsUpdate = true;
+        hasNewState = false; // The state after this move arrives later than this message
+    }
+
+    // Only to the player who tried. Without a prediction there is nothing to take back.
+    [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
+    void RefuseCardRpc(int card, RpcParams rpcParams)
+    {
+        if (card != predictedCard) { return; }
+
+        // The real state never changed, so showing it again puts the card back in the hand
+        predictedCard = CardDisplay.Hidden;
+        lastPileIsTaken = true; // Makes it slide from the pile
+        needsUpdate = true;
+    }
+
+    void FinishShowingLastPile()
+    {
+        if (!IsShowingLastPile()) { return; }
+
+        showLastPileUntil = 0f;
+        ShowCards();
     }
 
     bool IsShowingLastPile()
@@ -428,12 +494,20 @@ public class NetworkGameManager : NetworkBehaviour
     // One move changes many values, so wait and update the screen once
     void LateUpdate()
     {
-        if (!needsUpdate) { return; }
+        // The state does not have the predicted card yet, and would put it back in the hand
+        if (!needsUpdate || predictedCard != CardDisplay.Hidden) { return; }
 
-        // The cards stay where they are until the last pile has been shown long enough
+        // The pile stays where it is until it has been shown long enough
         needsUpdate = IsShowingLastPile();
         if (!needsUpdate) { ShowCards(); }
+        else if (hasNewState && !lastPileIsTaken)
+        {
+            // A discarded pile has nothing to do with the hands, so new cards are drawn right away
+            ShowPlayers(new List<CardDisplay>());
+            tableDisplay.ShowDeck(deckCount.Value);
+        }
 
+        hasNewState = false;
         UpdateUI();
     }
 
@@ -466,8 +540,12 @@ public class NetworkGameManager : NetworkBehaviour
 
     void ShowCards()
     {
-        List<CardDisplay> removedCards = ShowPile(ToList(pileCards));
+        ShowPlayers(ShowPile(ToList(pileCards)));
+    }
 
+    // The removed cards are the ones that just left the pile
+    void ShowPlayers(List<CardDisplay> removedCards)
+    {
         foreach (NetworkPlayer player in networkPlayers)
         {
             if (player == null) { continue; }
@@ -530,12 +608,18 @@ public class NetworkGameManager : NetworkBehaviour
     // Only for looks, the host checks every card anyway. Before the start they are all bright.
     List<int> GetPlayableCards(NetworkPlayer player)
     {
-        List<int> hand = ToList(player.GetHandCards());
-        if (IsSwapPhase()) { return hand; }
+        List<int> cards = GetCardsToPlay(player);
+        if (IsSwapPhase()) { return cards; }
         if (currentClientId.Value != player.OwnerClientId) { return new List<int>(); }
 
         List<int> pile = ToList(pileCards);
-        return hand.Where(card => SkitGubbeGame.CanPlay(card, pile, player.GetCanEndTurn())).ToList();
+        return cards.Where(card => SkitGubbeGame.CanPlay(card, pile, player.GetCanEndTurn())).ToList();
+    }
+
+    // The over side cards are used when the hand is empty, like in the rules
+    List<int> GetCardsToPlay(NetworkPlayer player)
+    {
+        return ToList(player.GetHandCards().Count > 0 ? player.GetHandCards() : player.GetOverSideCards());
     }
 
     // The host can read every hand, so check the owner and not if the cards are there

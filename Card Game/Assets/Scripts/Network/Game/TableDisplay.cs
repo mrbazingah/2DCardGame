@@ -44,11 +44,15 @@ public class TableDisplay : MonoBehaviour
         }
 
         pileCards = newPileCards;
-
-        deckObject.SetActive(deckCount > 0);
-        deckCountText.text = deckCount.ToString();
+        ShowDeck(deckCount);
 
         return removedCards;
+    }
+
+    public void ShowDeck(int deckCount)
+    {
+        deckObject.SetActive(deckCount > 0);
+        deckCountText.text = deckCount.ToString();
     }
 
     public int GetTopCard()

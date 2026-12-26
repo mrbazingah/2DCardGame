@@ -50,6 +50,8 @@ The rules are in `Scripts/Rules/SkitGubbeGame.cs`, plain C# in its own assembly.
 
 Movement, hover, darkening and sounds are only local. Never send positions over the network.
 
+The joining player's own card moves to the pile before the host has answered (`predictedCard` in `NetworkGameManager`). It is only for looks: the host still decides, and answers with `ShowMoveRpc` or `RefuseCardRpc`. New cards, chance cards and under side cards can't be predicted, since only the host knows them.
+
 ### Web build
 
 - `RelayManager` uses WebSockets (`wss`) in web builds and `dtls` otherwise. Players on web and computer can play together.
