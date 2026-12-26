@@ -27,7 +27,7 @@ public class SceneLoader : MonoBehaviour
 
     void Update()
     {
-        if (playerInput == null || returnAction == null)
+        if ((playerInput == null || returnAction == null) && InputManager.Instance != null)
         {
             playerInput = InputManager.Instance.GetPlayerInput();
             returnAction = playerInput.actions.FindAction("Return");
@@ -38,7 +38,7 @@ public class SceneLoader : MonoBehaviour
 
     void ReturnWithESC()
     {
-        if (returnAction.WasPressedThisFrame() && returnButton != null)
+        if (returnAction != null && returnAction.WasPressedThisFrame() && returnButton != null)
         {
             returnButton.onClick.Invoke();
         }
